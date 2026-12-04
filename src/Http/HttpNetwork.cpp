@@ -117,6 +117,11 @@ namespace web::http
 				break;
 			}
 
+			if (!lastPacket)
+			{
+				continue;
+			}
+
 			totalSize += lastPacket;
 			std::string_view http(data.data(), totalSize);
 

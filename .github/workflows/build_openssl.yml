@@ -5,7 +5,7 @@ on: workflow_dispatch
 
 
 env:
-  OPEN_SSL_TAG: openssl-4.0.0
+  OPEN_SSL_TAG: openssl-4.1.1
   android-api-version: 35
 
 
@@ -15,7 +15,7 @@ jobs:
 
     steps:
     - name: Get OpenSSL
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: openssl/openssl
         ref: ${{ env.OPEN_SSL_TAG }}
@@ -42,7 +42,7 @@ jobs:
           Rename-Item -Path .\install-dir\OpenSSL\lib\libcrypto.lib -NewName crypto.lib
           
     - name: Upload artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v8
       with:
         name: OpenSSL_Windows
         path: ${{ github.workspace }}/install-dir/OpenSSL
@@ -53,7 +53,7 @@ jobs:
     
     steps:
     - name: Get OpenSSL
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: openssl/openssl
         ref: ${{ env.OPEN_SSL_TAG }}
@@ -66,18 +66,18 @@ jobs:
           make install
           
     - name: Upload artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v8
       with:
         name: OpenSSL_Linux
         path: ${{ github.workspace }}/install-dir/OpenSSL
 
 
   linux-aarch64-build:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     
     steps:
     - name: Get OpenSSL
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: openssl/openssl
         ref: ${{ env.OPEN_SSL_TAG }}
@@ -85,13 +85,13 @@ jobs:
     - name: Build
       run: |
           mkdir -p install-dir/OpenSSL
-          # ./Configure linux-aarch64 -fPIC no-shared no-docs no-legacy --prefix=/opt/install-dir/OpenSSL
-          ./Configure linux-aarch64 -fPIC no-asm no-shared no-docs no-legacy --prefix=/opt/install-dir/OpenSSL
+          ./Configure linux-aarch64 -fPIC no-shared no-docs no-legacy --prefix=/opt/install-dir/OpenSSL
+          # ./Configure linux-aarch64 -fPIC no-asm no-shared no-docs no-legacy --prefix=/opt/install-dir/OpenSSL
           make -j $(nproc)
           make install
           
     - name: Upload artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v8
       with:
         name: OpenSSL_LinuxARM
         path: /opt/install-dir/OpenSSL
@@ -100,24 +100,24 @@ jobs:
   android-build:
     runs-on: ubuntu-latest
     container:
-      image: lazypanda07/ubuntu_cxx20:android
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:android
       
     steps:
     - name: Get OpenSSL
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: openssl/openssl
         ref: ${{ env.OPEN_SSL_TAG }}
         
     - name: Build
       run: |
-        # ./Configure android-arm64 no-shared no-docs no-legacy --prefix=/usr/local/OpenSSL -D__ANDROID_API__=${{ env.android-api-version }}
-        ./Configure android-arm64 -fPIC no-asm no-shared no-docs no-legacy --prefix=/usr/local/OpenSSL -D__ANDROID_API__=${{ env.android-api-version }}
+        ./Configure android-arm64 no-shared no-docs no-legacy --prefix=/usr/local/OpenSSL -D__ANDROID_API__=${{ env.android-api-version }}
+        # ./Configure android-arm64 -fPIC no-asm no-shared no-docs no-legacy --prefix=/usr/local/OpenSSL -D__ANDROID_API__=${{ env.android-api-version }}
         make -j $(nproc)
         make install
 
     - name: Upload artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v8
       with:
         name: OpenSSL_Android
         path: /usr/local/OpenSSL

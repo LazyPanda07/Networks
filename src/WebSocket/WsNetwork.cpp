@@ -151,6 +151,11 @@ namespace web::web_socket
 				return totalReceive;
 			}
 
+			if (!lastPacket)
+			{
+				continue;
+			}
+
 			totalReceive += lastPacket;
 		}
 		while (totalReceive != size);
