@@ -12,7 +12,7 @@ void check(const web::HeadersMap& headers, const std::string& header, const std:
 class TestServer : public web::BaseTCPServer
 {
 private:
-	void clientConnection(const std::string& ip, SOCKET clientSocket, sockaddr address, std::function<void()>& cleanup) override
+	void clientConnection(const std::string& ip, SOCKET clientSocket, uint16_t port, sockaddr address, std::function<void()>& cleanup) override
 	{
 		streams::IOSocketStream stream = streams::IOSocketStream::createStream<web::http::HttpNetwork>(clientSocket);
 
@@ -51,7 +51,7 @@ void runServer(bool& isRunning)
 {
 	TestServer server;
 
-	server.start(true, [&isRunning]() { std::cout << "Server is running" << std::endl; isRunning = true; });
+	server.start(true, [&isRunning](SOCKET listenSocket) { std::cout << "Server is running" << std::endl; isRunning = true; });
 }
 
 void check(const web::HeadersMap& headers, const std::string& header, const std::string& value)
