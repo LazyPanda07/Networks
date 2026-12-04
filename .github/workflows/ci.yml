@@ -43,7 +43,7 @@ jobs:
   linux-build:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:24.04
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
     strategy:
       matrix:
         configuration: [Debug, Release]
@@ -69,7 +69,7 @@ jobs:
 
 
   linux-aarch64-build:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     strategy:
       matrix:
         configuration: [Debug, Release]
@@ -139,7 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: linux-build
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:24.04
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
     strategy:
       matrix:
         configuration: [Debug, Release]
@@ -175,7 +175,7 @@ jobs:
   
 
   linux-aarch64-tests:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     needs: linux-aarch64-build
     strategy:
       matrix:
@@ -220,7 +220,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: linux-build
     container:
-      image: ghcr.io/lazypanda07/ubuntu_cxx20:24.04
+      image: ghcr.io/lazypanda07/ubuntu-cxx23:26.04
     strategy:
       matrix:
         configuration: [Debug, Release]
