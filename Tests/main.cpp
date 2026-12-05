@@ -30,8 +30,7 @@ TEST(HTTPS, GithubAPI)
 				"Host", "api.github.com",
 				"Accept", "application/vnd.github+json",
 				"Authorization", "Bearer " + token,
-				"User-Agent", "NetworkTests",
-				"Transfer-Encoding", "  deflate"
+				"User-Agent", "NetworkTests"
 			)
 			.build();
 		std::string response;
@@ -63,8 +62,7 @@ TEST(HTTPS, GithubAPIBuilder)
 				"Host", "api.github.com",
 				"Accept", "application/vnd.github+json",
 				"Authorization", "Bearer " + token,
-				"User-Agent", "NetworkTests",
-				"Transfer-Encoding", "	deflate"
+				"User-Agent", "NetworkTests"
 			);
 		web::HttpParser response;
 
@@ -95,8 +93,7 @@ TEST(HTTPS, GithubAPIParser)
 				"Host", "api.github.com",
 				"Accept", "application/vnd.github+json",
 				"Authorization", "Bearer " + token,
-				"User-Agent", "NetworkTests",
-				"Transfer-Encoding", " deflate"
+				"User-Agent", "NetworkTests"
 			)
 			.build();
 		web::HttpParser response;
@@ -128,8 +125,7 @@ TEST(HTTP, GithubAPIBuilder)
 				"Host", "api.github.com",
 				"Accept", "application/vnd.github+json",
 				"Authorization", "Bearer " + token,
-				"User-Agent", "NetworkTests",
-				"Transfer-Encoding", "	 deflate"
+				"User-Agent", "NetworkTests"
 			);
 		web::HttpParser response;
 
