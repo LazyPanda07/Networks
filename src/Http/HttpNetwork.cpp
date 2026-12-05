@@ -256,8 +256,20 @@ std::optional<std::string_view> getHeaderValue(std::string_view::const_iterator 
 
 	size_t headerValuePosition = offset + headerSize + web::constants::crlf.size();
 	size_t valueSize = http.find(web::constants::crlf, offset) - headerValuePosition;
+	std::string_view value = http.substr(headerValuePosition, valueSize);
+	size_t leadingSpaces = 0;
+	
+	while (std::isspace(value[leadingSpaces]))
+	{
+		leadingSpaces++;
+	}
 
-	return http.substr(headerValuePosition, valueSize);
+	if (leadingSpaces)
+	{
+		return value.substr(leadingSpaces);
+	}
+
+	return value;
 }
 
 ReadOnlyContainerWrapper::ReadOnlyContainerWrapper(char* data, int size) :
