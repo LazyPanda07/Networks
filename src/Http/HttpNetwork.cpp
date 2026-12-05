@@ -7,9 +7,7 @@
 
 static bool insensetiveSearching(char first, char second);
 
-static bool endsWith(std::string_view test, std::string_view suffix);
-
-static std::string_view getHeaderValue(std::string_view::const_iterator startHeader, size_t headerSize, std::string_view http);
+static std::optional<std::string_view> getHeaderValue(std::string_view::const_iterator startHeader, size_t headerSize, std::string_view http);
 
 class ReadOnlyContainerWrapper : public web::utility::ContainerWrapper
 {
@@ -39,7 +37,7 @@ namespace web::http
 
 		largeBodyHandler = std::move(other.largeBodyHandler);
 		largeBodySizeThreshold = other.largeBodySizeThreshold;
-		
+
 		other.clientSocket = INVALID_SOCKET;
 
 		return *this;
@@ -136,19 +134,20 @@ namespace web::http
 
 				if (contentLength != http.end())
 				{
-					std::string_view contentLengthValue = getHeaderValue(contentLength, contentLengthHeader.size(), http);
-
-					std::from_chars(contentLengthValue.data(), contentLengthValue.data() + contentLengthValue.size(), bodySize);
-
-					if (largeBodyHandler && bodySize >= static_cast<int64_t>(largeBodySizeThreshold))
+					if (std::optional<std::string_view> contentLengthValue = getHeaderValue(contentLength, contentLengthHeader.size(), http))
 					{
-						largeBodyDetected = true;
-					}
-					else if (static_cast<size_t>(totalSize) + static_cast<size_t>(bodySize) > data.size())
-					{
-						data.resize(static_cast<size_t>(totalSize) + static_cast<size_t>(bodySize));
+						std::from_chars(contentLengthValue->data(), contentLengthValue->data() + contentLengthValue->size(), bodySize);
 
-						http = std::string_view(data.data(), totalSize);
+						if (largeBodyHandler && bodySize >= static_cast<int64_t>(largeBodySizeThreshold))
+						{
+							largeBodyDetected = true;
+						}
+						else if (static_cast<size_t>(totalSize) + static_cast<size_t>(bodySize) > data.size())
+						{
+							data.resize(static_cast<size_t>(totalSize) + static_cast<size_t>(bodySize));
+
+							http = std::string_view(data.data(), totalSize);
+						}
 					}
 				}
 				else
@@ -162,14 +161,15 @@ namespace web::http
 
 					if (transferEncoding != http.end())
 					{
-						std::string_view transferEncodingValue = getHeaderValue(transferEncoding, transferEncodingHeader.size(), http);
-
-						chunked = std::equal
-						(
-							transferEncodingValue.begin(), transferEncodingValue.end(),
-							transferEncodingChunked.begin(), transferEncodingChunked.end(),
-							insensetiveSearching
-						);
+						if (std::optional<std::string_view> transferEncodingValue = getHeaderValue(transferEncoding, transferEncodingHeader.size(), http))
+						{
+							chunked = std::equal
+							(
+								transferEncodingValue->begin(), transferEncodingValue->end(),
+								transferEncodingChunked.begin(), transferEncodingChunked.end(),
+								insensetiveSearching
+							);
+						}
 					}
 				}
 			}
@@ -202,13 +202,13 @@ namespace web::http
 					}
 				}
 			}
-			else if (endsWith(http, web::HttpParser::crlfcrlf))
+			else if (http.ends_with(web::HttpParser::crlfcrlf))
 			{
 				if (chunked)
 				{
 					using namespace std::string_literals;
 
-					isFindEnd = endsWith(http, "0"s.append(web::HttpParser::crlfcrlf));
+					isFindEnd = http.ends_with("0"s.append(web::HttpParser::crlfcrlf));
 				}
 				else if (bodySize != -1)
 				{
@@ -245,15 +245,17 @@ bool insensetiveSearching(char first, char second)
 	return std::tolower(static_cast<uint8_t>(first)) == std::tolower(static_cast<uint8_t>(second));
 }
 
-bool endsWith(std::string_view test, std::string_view suffix)
+std::optional<std::string_view> getHeaderValue(std::string_view::const_iterator startHeader, size_t headerSize, std::string_view http)
 {
-	return test.size() >= suffix.size() && test.compare(test.size() - suffix.size(), suffix.size(), suffix) == 0;
-}
+	size_t offset = std::distance(http.begin(), startHeader);
 
-std::string_view getHeaderValue(std::string_view::const_iterator startHeader, size_t headerSize, std::string_view http)
-{
-	size_t headerValuePosition = std::distance(http.begin(), startHeader) + headerSize + web::constants::crlf.size();
-	size_t valueSize = http.find(web::constants::crlf, std::distance(http.begin(), startHeader)) - headerValuePosition;
+	if (http.find(web::constants::crlf, offset) == std::string_view::npos)
+	{
+		return std::nullopt;
+	}
+
+	size_t headerValuePosition = offset + headerSize + web::constants::crlf.size();
+	size_t valueSize = http.find(web::constants::crlf, offset) - headerValuePosition;
 
 	return http.substr(headerValuePosition, valueSize);
 }
