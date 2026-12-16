@@ -1,10 +1,10 @@
-cmake_minimum_required(VERSION 3.27.0)
+cmake_minimum_required(VERSION 4.0.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(PLATFORM_NAME "")
 set(LIBS HTTP JSON SocketStreams crypto ssl)
 
-project(Networks VERSION 1.28.4)
+project(Networks VERSION 1.28.5)
 
 if (UNIX)
 	add_definitions(-D__LINUX__)
