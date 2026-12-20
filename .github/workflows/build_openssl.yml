@@ -48,6 +48,44 @@ jobs:
         path: ${{ github.workspace }}/install-dir/OpenSSL
 
     
+  windows-aarch64-build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Get OpenSSL
+      uses: actions/checkout@v7
+      with:
+        repository: openssl/openssl
+        ref: ${{ env.OPEN_SSL_TAG }}
+        
+    - name: Enable NMake
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+
+    - name: Setup Perl
+      uses: shogo82148/actions-setup-perl@v1
+
+    - name: Setup NASM
+      uses: ilammy/setup-nasm@v1
+            
+    - name: Build
+      run: |
+          mkdir ${{ github.workspace }}\install-dir\OpenSSL
+          perl Configure no-shared no-docs no-legacy --prefix=${{ github.workspace }}\install-dir\OpenSSL
+          nmake
+          nmake install
+
+    - name: Rename
+      run: |
+          Rename-Item -Path .\install-dir\OpenSSL\lib\libssl.lib -NewName ssl.lib
+          Rename-Item -Path .\install-dir\OpenSSL\lib\libcrypto.lib -NewName crypto.lib
+          
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: OpenSSL_WindowsARM
+        path: ${{ github.workspace }}/install-dir/OpenSSL
+
+
   linux-build:
     runs-on: ubuntu-latest
     

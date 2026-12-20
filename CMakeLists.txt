@@ -23,7 +23,12 @@ if (UNIX)
 		endif()
 	endif()
 else()
-	set(PLATFORM_NAME Windows)
+	if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL "aarch64")
+		set(PLATFORM_NAME WindowsARM)
+	else()
+		set(PLATFORM_NAME Windows)
+	endif()
+	
 	set(LIBS ${LIBS} crypt32)
 endif()
 
