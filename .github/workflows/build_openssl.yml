@@ -61,9 +61,6 @@ jobs:
     - name: Enable NMake
       uses: ilammy/msvc-dev-cmd@v1.13.0
 
-    - name: Setup Perl
-      uses: shogo82148/actions-setup-perl@v1.44.6
-
     - name: Setup NASM
       uses: ilammy/setup-nasm@v1
             
