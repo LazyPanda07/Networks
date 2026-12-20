@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(PLATFORM_NAME "")
 set(LIBS HTTP JSON SocketStreams crypto ssl)
 
-project(Networks VERSION 1.28.6)
+project(Networks VERSION 1.29.0)
 
 if (UNIX)
 	add_definitions(-D__LINUX__)
