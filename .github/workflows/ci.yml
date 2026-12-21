@@ -53,6 +53,8 @@ jobs:
 
     - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
 
     - name: Build
       run: |
@@ -187,6 +189,8 @@ jobs:
         
     - name: Enable CL
       uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
 
     - name: Build tests
       working-directory: Tests

@@ -60,6 +60,8 @@ jobs:
         
     - name: Enable NMake
       uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: arm64
 
     - name: Setup NASM
       uses: ilammy/setup-nasm@v1
